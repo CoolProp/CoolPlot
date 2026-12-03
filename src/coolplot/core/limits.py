@@ -134,7 +134,11 @@ def _states(sources: Iterable[object]) -> Iterator[_State]:
 
 
 def _checked_value(state: _State, key: str) -> float:
-    """The temperature or pressure of a state as it is given, in SI units: a positive finite number."""
+    """The temperature ("T", in K) or pressure ("p", in Pa) of a state: a positive finite number.
+
+    Only for T and p: other quantities, such as h and s, can be zero or
+    negative, so the check for a positive value does not hold for them.
+    """
     values: dict = {}
     for name in state.keys():
         try:
