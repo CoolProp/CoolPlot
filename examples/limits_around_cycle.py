@@ -29,11 +29,10 @@ from coolplot.thermo.cycles import simple_compression
 
 cycle = simple_compression("R290", T_evap_C=0.0, T_cond_C=50.0, dT_sh_K=5.0)
 limits = TpLimits.around(cycle)
-print("Region around the cycle: {0:.1f} to {1:.1f} deg C, {2:.2f} to {3:.2f} bar".format(
-    limits.T_min - 273.15, limits.T_max - 273.15, limits.p_min / 1e5, limits.p_max / 1e5))
+print("Region around the cycle, in K and Pa:", limits)
 
 fig, axes = plt.subplots(1, 2, figsize=(14, 6), layout="constrained")
-charts = [("Default region", "DEF"), ("TpLimits.around(cycle)", limits)]
+charts: list[tuple[str, str | TpLimits]] = [("Default region", "DEF"), ("TpLimits.around(cycle)", limits)]
 for (title, tp_limits), ax in zip(charts, axes):
     diagram = PropertyDiagram("R290", "ph", units="engineering", tp_limits=tp_limits)
     diagram.title = "R290 heat pump, " + title
