@@ -24,12 +24,13 @@ charts for humid air.
 ![A log(p)-h chart of propane with a heat pump cycle](https://raw.githubusercontent.com/CoolProp/CoolPlot/main/docs/_static/R290_ph.png)
 
 ```python
-from coolplot import PropertyDiagram
+from coolplot import PropertyDiagram, TpLimits
 from coolplot.thermo.cycles import simple_compression
 
-diagram = PropertyDiagram("R290", "ph", units="engineering", tp_limits="ACHP")
+cycle = simple_compression("R290", T_evap_C=-5, T_cond_C=45, dT_sh_K=5)
+diagram = PropertyDiagram("R290", "ph", units="engineering", tp_limits=TpLimits.around(cycle, p_factor=3))
 diagram.set_default_lines(labels=True, rounding=True)
-diagram.add_cycle(simple_compression("R290", T_evap_C=-5, T_cond_C=45, dT_sh_K=5))
+diagram.add_cycle(cycle)
 diagram.save("R290_ph.png")           # or .pdf, .svg; show() opens a window
 ```
 

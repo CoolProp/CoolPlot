@@ -35,6 +35,12 @@ starting with an underscore, the helpers in `coolplot.core`,
 `coolplot.testing`, the scene item ids, and the exact coordinates of a
 chart (better numerics may move points).
 
+## From 1.7 to 1.8
+
+Nothing to change in your code. `TpLimits.around(*sources)` is new: it
+sets the calculation region around the states of cycles, so that the
+lines stay where the cycles are (see {doc}`how_to/isolines`).
+
 ## From 1.6 to 1.7
 
 Nothing to change in your code. CoolProp 8.1 is recommended, and 8.0

@@ -6,13 +6,18 @@ guide in the documentation says what to change in your code.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-14
+
 ### Added
 - `TpLimits.around(*sources, dT_margin_K=40.0, p_factor=2.0)`:
   the calculation region around the states of cycles (cycles, states in
   SI units or collections of them), so that the lines
   stay where the cycles are and come at a step that suits them, e.g.
   `PropertyDiagram("R290", "ph", tp_limits=TpLimits.around(cycle))`.
-  The how-to on isolines shows it.
+  The how-to on isolines shows it, and the example
+  `limits_around_cycle.py` puts a chart with the default region next
+  to one around the cycle. The picture on the landing page and in the
+  README is drawn with it.
 
 ## [1.7.1] - 2026-11-23
 

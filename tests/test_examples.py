@@ -317,3 +317,9 @@ def test_every_example_draws_the_same_from_both_paths(name, tmp_path):
     def untimed(text):
         return re.sub(r"\d+(\.\d+)? (s|ms)\b", "<time>", text)
     assert untimed(text_on) == untimed(text_off)
+
+
+def test_limits_around_cycle(tmp_path):
+    out = _run("limits_around_cycle.py", tmp_path)
+    assert "Region around the cycle: -40.0 to 111.3 deg C, 2.37 to 34.27 bar" in out
+    assert (tmp_path / "limits_around_cycle.png").stat().st_size > 10000
