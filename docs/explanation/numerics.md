@@ -72,8 +72,9 @@ check, and do the work when the port is absent, when the native mode is
 `COOLPLOT_NATIVE=0`), or for a model the port cannot take
 (binary interaction parameters set on the state, mass fractions on a
 Helmholtz backend). Humid-air lines and the states of cycles are not
-part of the port. Nor are the lines of intermediate quality of a mixture:
-the port in CoolProp 8.1 lacks the check that the two phases of a state
-add up to the mixture, which the Python numerics apply there (see
-{func}`coolplot.thermo.native.port_draws` and
+part of the port. The port is used from CoolProp 8.2.0 on: the port in
+CoolProp 8.1 lacks the floor of the step at `MIN_STEP` and the check
+that the two phases of a state add up to the mixture, so it places some
+points differently and draws wrong lines of intermediate quality for
+some blends (see `coolplot.thermo.native.PORT_VERSION` and
 [CoolProp#3586](https://github.com/CoolProp/CoolProp/issues/3586)).
