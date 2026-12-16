@@ -27,9 +27,10 @@ are drawn with the equation of state the tables came from, as in
 The mode is read when a line is computed, and the engine's curve cache
 keys curves by it, so the two implementations never share an entry.
 Change the mode before building a chart, not while one is being computed.
-CoolProp's released wheels have the port from 8.1.0 on; with 8.0.0 the
-tests that need it skip. :func:`port_draws` keeps the lines of
-intermediate quality of a mixture in Python.
+CoolProp's released wheels have the port from 8.1.0 on, but only the
+port of 8.2.0 and later is used (:data:`PORT_VERSION`): the port of 8.1
+lacks the fixes of CoolProp issue 3586 and places some points
+differently. With an older CoolProp the tests that need the port skip.
 """
 from __future__ import annotations
 
@@ -60,9 +61,29 @@ if _Plot is not None:
              "rho": CoolProp.iDmass, "u": CoolProp.iUmass, "Q": CoolProp.iQ}
 
 
+#: The first CoolProp release whose port steps and checks states as the
+#: Python numerics do: with the step floored at MIN_STEP, and two-phase
+#: states of a mixture refused when they miss the mass balance (CoolProp
+#: issue 3586, fixed by CoolProp pull request 3589 for 8.2.0).
+PORT_VERSION = (8, 2, 0)
+
+
+def port_is_current(version: str) -> bool:
+    """Whether a CoolProp version string names a release from PORT_VERSION on.
+
+    A development build ("8.2.0dev") does not count: it may predate a fix
+    of its own version number.
+    """
+    parts = version.split(".")
+    if len(parts) != 3 or not all(part.isdecimal() for part in parts):
+        return False
+    return tuple(int(part) for part in parts) >= PORT_VERSION
+
+
 def available() -> bool:
-    """Whether the installed CoolProp carries ``CoolProp.CoolProp.Plot``."""
-    return _Plot is not None and hasattr(_Plot, "PropertyPlot")
+    """Whether the installed CoolProp carries a ``CoolProp.CoolProp.Plot`` that is used."""
+    return (_Plot is not None and hasattr(_Plot, "PropertyPlot")
+            and port_is_current(str(getattr(CoolProp, "__version__", ""))))
 
 
 def enabled() -> bool:
@@ -182,25 +203,6 @@ def compute_curve(fluid, diagram, key: str, value_SI: float, tp_box, points: int
                      n_evaluated=line.n_evaluated, n_outside=line.n_outside)
     except (AttributeError, TypeError):
         return None   # a port of another vintage, without this part of the API: Python does it
-
-
-def port_draws(fluid, key: str, value_SI: float) -> bool:
-    """Whether the provider asks the port for this line at all.
-
-    Not for a line of intermediate quality of a mixture. The port in
-    CoolProp 8.1 does not refuse states whose phases do not add up to the
-    mixture, as the Python numerics do (``_is_saturation_state`` in
-    :mod:`coolplot.thermo.isolines`). Where CoolProp's flash switches
-    between a right state and one that misses the mass balance, as it does
-    for R436A below 155 K (CoolProp issue 3585), the port's line zig-zags
-    between them and its step shrinks until the line stops with its
-    evaluation budget used up (CoolProp issue 3586,
-    https://github.com/CoolProp/CoolProp/issues/3586). The bubble and dew lines of
-    a mixture come from the phase envelope and stay with the port.
-    """
-    if key != "Q" or fluid.is_pure:
-        return True
-    return not 0.0 < value_SI < 1.0
 
 
 def port_fluid_string(fluid, key: str) -> Optional[str]:

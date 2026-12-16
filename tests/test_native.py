@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """The lines CoolProp's C++ port of the numerics computes (CoolProp.Plot).
 
-The tests marked ``needs_port`` run only with a CoolProp that carries the
-port, which the released wheels have from 8.1.0 on; with 8.0.0 they are
-skipped (in the CI job that tests that version too). They mirror the checks of test_numerics.py on the Python
+The tests marked ``needs_port`` run only with a CoolProp whose port is
+used, from 8.2.0 on (``native.PORT_VERSION``); with an older CoolProp
+they are skipped. They mirror the checks of test_numerics.py on the Python
 reference and compare the two. The tests of the provider's choice, the
 switch and the fluid strings run everywhere, with a stand-in for the port.
 """
@@ -19,7 +19,7 @@ from coolplot.thermo import native  # noqa: E402
 from coolplot.thermo.isolines import Curve  # noqa: E402
 from coolplot.thermo.provider import compute_curve  # noqa: E402
 
-needs_port = pytest.mark.skipif(not native.available(), reason="this CoolProp has no CoolProp.CoolProp.Plot")
+needs_port = pytest.mark.skipif(not native.available(), reason="this CoolProp has no CoolProp.CoolProp.Plot of 8.2.0 or later")
 
 TS = DiagramType.parse("Ts")
 PH = DiagramType.parse("ph")
@@ -230,10 +230,21 @@ def test_the_port_agrees_with_the_python_reference(request, fluid_name, key, val
     assert port.y[finite] == pytest.approx(python.y[finite], rel=PORT_RTOL)
 
 
-def test_lines_of_intermediate_quality_of_a_mixture_stay_in_python(r290, blend, monkeypatch):
-    """The port in CoolProp 8.1 lacks the mass balance check of the Python
-    numerics (CoolProp issue 3586), so the provider does not ask it
-    for those lines; it does for everything else."""
+def test_the_port_is_used_from_coolprop_8_2():
+    assert not native.port_is_current("8.1.0")
+    assert not native.port_is_current("8.2.0dev")   # may predate the fix
+    assert not native.port_is_current("")
+    assert not native.port_is_current("8.2.0rc1")
+    assert not native.port_is_current("8.2.0.post1")
+    assert not native.port_is_current("8.\u00b2.0")   # a digit to isdigit, not to int
+    assert native.port_is_current("8.2.0")
+    assert native.port_is_current("8.10.1")
+    assert native.port_is_current("9.0.0")
+
+
+def test_the_provider_asks_the_port_for_every_fluid_line(r290, blend, monkeypatch):
+    """Lines of intermediate quality of a mixture included: a port that is
+    used checks the mass balance of its states (CoolProp issue 3586)."""
     calls = []
 
     def stand_in(fluid, diagram, key, value, *args):
@@ -243,11 +254,10 @@ def test_lines_of_intermediate_quality_of_a_mixture_stay_in_python(r290, blend, 
     monkeypatch.setattr(native, "compute_curve", stand_in)
     monkeypatch.setenv("COOLPLOT_NATIVE", "1")
     box = resolve_tp_box(blend, get_tp_limits("ACHP"))
-    python = compute_curve(blend, PH, "Q", 0.5, box, 20, "auto", 1e-7, "critical")
-    assert calls == [] and python.method != "port" and len(python.x) > 2
-    for fluid, key, value in ((blend, "Q", 0.0), (blend, "Q", 1.0), (blend, "T", 280.0), (r290, "Q", 0.5)):
+    lines = ((blend, "Q", 0.5), (blend, "Q", 0.0), (blend, "Q", 1.0), (blend, "T", 280.0), (r290, "Q", 0.5))
+    for fluid, key, value in lines:
         assert compute_curve(fluid, PH, key, value, box, 20, "auto", 1e-7, "critical").method == "port"
-    assert [c[1:] for c in calls] == [("Q", 0.0), ("Q", 1.0), ("T", 280.0), ("Q", 0.5)]
+    assert [c[1:] for c in calls] == [line[1:] for line in lines]
 
 
 @needs_port
