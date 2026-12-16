@@ -239,7 +239,7 @@ BOTH_PATHS = ["quickstart.py", "two_stage_cycles.py", "refrigerant_blend.py", "p
               "steam_rankine_ts.py", "steam_turbine_hs.py", "co2_transcritical.py", "co2_phase_diagram.py",
               "h2o_phase_diagram.py", "orc_ts.py",
                "refrigerant_comparison.py", "ip_units.py", "themes.py", "label_modes.py", "branding_chp.py",
-               "coolpack.py", "wide_glide_blend.py"]
+               "coolpack.py", "wide_glide_blend.py", "limits_around_cycle.py"]
 
 #: Examples whose charts are all composed by Python also with coolplot-core:
 #: coolplot-core composes a badge of text lines but no logo or watermark (see coolplot.compose.compose).
@@ -317,3 +317,9 @@ def test_every_example_draws_the_same_from_both_paths(name, tmp_path):
     def untimed(text):
         return re.sub(r"\d+(\.\d+)? (s|ms)\b", "<time>", text)
     assert untimed(text_on) == untimed(text_off)
+
+
+def test_limits_around_cycle(tmp_path):
+    out = _run("limits_around_cycle.py", tmp_path)
+    assert "Region around the cycle, in K and Pa: TpLimits(T_min=233.1" in out
+    assert (tmp_path / "limits_around_cycle.png").stat().st_size > 10000
