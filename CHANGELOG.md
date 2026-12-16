@@ -6,7 +6,7 @@ guide in the documentation says what to change in your code.
 
 ## [Unreleased]
 
-## [1.8.0] - 2026-12-14
+## [1.8.0] - 2026-12-16
 
 ### Added
 - `TpLimits.around(*sources, dT_margin_K=40.0, p_factor=2.0)`:
@@ -18,6 +18,23 @@ guide in the documentation says what to change in your code.
   `limits_around_cycle.py` puts a chart with the default region next
   to one around the cycle. The picture on the landing page and in the
   README is drawn with it.
+
+### Changed
+- CoolProp's port of the numerics is used from CoolProp 8.2.0 on
+  (`coolplot.thermo.native.PORT_VERSION`), and then for every fluid line,
+  the lines of intermediate quality of a mixture included. The port of
+  CoolProp 8.1 lacks the step floor below and the mass balance check of
+  1.7.0, so with 8.1 the Python numerics draw every line again; a chart
+  of a pure fluid takes about twice as long as with the port.
+
+### Fixed
+- The stepping no longer shrinks its step below `MIN_STEP` of the
+  parameter range (below the nominal step, for a line of more than
+  1/`MIN_STEP` points), as CoolProp's port does from 8.2.0 on. A line
+  that jumped back and forth between two values shrank its step to a
+  quarter at every turn and spent its whole evaluation budget in one
+  place ([CoolProp#3586](https://github.com/CoolProp/CoolProp/issues/3586)).
+  Some ordinary lines get a few points more or less where they bend.
 
 ## [1.7.1] - 2026-11-23
 

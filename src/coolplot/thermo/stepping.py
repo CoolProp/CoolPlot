@@ -296,7 +296,14 @@ class _Walk:
         turn = math.degrees(math.acos(min(max(self.last_turn, -1.0), 1.0)))
         if turn > 0.0:
             factor = min(factor, 0.8 * self.max_angle / turn)
-        return min(max(du * factor, du * 0.25), self.span * MAX_STEP)
+        # Floored at MIN_STEP: a line that turns by nearly 180 degrees at
+        # every step would otherwise shrink each step to a quarter of the
+        # last, down to the resolution of a double, and spend the whole
+        # budget there (CoolProp issue 3586). A line of more than 1/MIN_STEP
+        # points keeps its finer nominal step. CoolProp's port takes the
+        # same floor.
+        du_floor = self.span * min(MIN_STEP, 1.0 / self.points)
+        return max(min(max(du * factor, du * 0.25), self.span * MAX_STEP), du_floor)
 
     def leave_domain(self, u_in: float, u_out: float):
         """The line left the domain between u_in and u_out: put its last point on the edge."""

@@ -209,18 +209,14 @@ def test_a_straight_line_across_the_chart_gets_about_half_the_resolution():
         assert abs(n - points / 2) <= 0.1 * points / 2
 
 
-@pytest.mark.xfail(strict=True, reason="next_step has no floor at MIN_STEP; to be fixed together with "
-                   "CoolProp's port of the stepping, which has to step point for point the same "
-                   "(CoolProp issue 3586)")
 def test_a_line_that_jumps_between_two_roots_reaches_its_end():
     """A solver that returns one of two roots depending on the last bits of
     its input (CoolProp 8.1 does this on some lines of constant quality of
     R436A between 97 and 155 K) makes the line jump back and forth. The step
     shrinks by a factor of four at every such turn, below MIN_STEP, until the
     parameter stops moving and the whole evaluation budget goes into one
-    point. The lines of constant quality of a mixture no longer meet such
-    roots (test_wrong_mixture_roots_are_refused), but the stepping itself
-    still has the weakness: https://github.com/CoolProp/CoolProp/issues/3586"""
+    point. The step is now floored at MIN_STEP, as in CoolProp's port
+    (https://github.com/CoolProp/CoolProp/issues/3586)."""
     import struct
     from coolplot.thermo.stepping import MIN_STEP, Metric, Sample, trace
 
@@ -236,6 +232,19 @@ def test_a_line_that_jumps_between_two_roots_reaches_its_end():
     # The band is crossed in steps of MIN_STEP; a rejected step halves once below it
     u = np.array([s.x for s in found.samples if s is not None])
     assert np.min(np.diff(u)) >= 0.5 * MIN_STEP * (1.0 - 1e-9)
+
+
+def test_a_line_of_many_points_keeps_steps_finer_than_min_step():
+    """The floor of the step follows the nominal step of a line of more
+    than 1/MIN_STEP points: a fixed floor of MIN_STEP would give such a
+    line about 1/MIN_STEP points, whatever it asked for."""
+    from coolplot.thermo.stepping import MIN_STEP, Metric, Sample, trace
+    many = 50000
+    found = trace(lambda u, careful: Sample(u, u), Metric((0.0, 1.0), (0.0, 1.0)), many)
+    u = np.array([s.x for s in found.samples if s is not None])
+    assert len(u) > many / 2
+    assert np.max(np.diff(u)[1:-1]) < 0.5 * MIN_STEP   # the first step and the clamped last one aside
+    assert u[-1] == 1.0
 
 
 class _TwoPhaseState:

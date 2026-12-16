@@ -39,7 +39,17 @@ chart (better numerics may move points).
 
 Nothing to change in your code. `TpLimits.around(*sources)` is new: it
 sets the calculation region around the states of cycles, so that the
-lines stay where the cycles are (see {doc}`how_to/isolines`).
+lines stay where the cycles are (see {doc}`how_to/isolines`). Two things
+can look or feel different:
+
+**Lines can get a few points more or less where they bend.** The step
+along a line no longer shrinks below a floor, as in CoolProp's port from
+8.2.0 on, so a line that jumps between two values reaches its end.
+
+**Charts with CoolProp 8.1 take longer.** CoolProp's port of the numerics
+is used from 8.2.0 on; with 8.1 the Python numerics draw every line, and
+a chart of a pure fluid takes about twice as long. CoolProp 8.2 is
+recommended once it is out, and 8.0 still works.
 
 ## From 1.6 to 1.7
 
